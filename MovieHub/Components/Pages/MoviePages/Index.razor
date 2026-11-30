@@ -1,0 +1,51 @@
+@page "/movies"
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using MovieHub.Models
+@using MovieHub.Data
+@implements IAsyncDisposable
+@inject IDbContextFactory<MovieHub.Data.MovieHubContext> DbFactory
+
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="movies/create">Create New</a>
+</p>
+
+<QuickGrid Class="table" Items="context.Movies.OrderBy(m => m.Id).Skip((CurrentPage - 1) * PageSize).Take(PageSize)">
+    <PropertyColumn Property="movie => movie.Title" />
+    <PropertyColumn Property="movie => movie.Genre" />
+    <PropertyColumn Property="movie => movie.ReleaseDate" />
+    <PropertyColumn Property="movie => movie.AddedOn" />
+    <PropertyColumn Property="movie => movie.DurationMinutes" />
+    <PropertyColumn Property="movie => movie.Rating" />
+    <PropertyColumn Property="movie => movie.Description" />
+    <PropertyColumn Property="movie => movie.Status" />
+
+    <TemplateColumn Context="movie">
+        <a href="@($"movies/edit?id={movie.Id}")">Edit</a> |
+        <a href="@($"movies/details?id={movie.Id}")">Details</a> |
+        <a href="@($"movies/delete?id={movie.Id}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+<nav>
+    @if (CurrentPage > 1) { <a class="btn btn-outline-secondary" href="@($"movies?page={CurrentPage - 1}")">Назад</a> }
+    <span class="mx-2">Сторінка @CurrentPage</span>
+    @if (context.Movies.Count() > CurrentPage * PageSize) { <a class="btn btn-outline-secondary" href="@($"movies?page={CurrentPage + 1}")">Далі</a> }
+</nav>
+@code {
+        private const int PageSize = 10;
+    [SupplyParameterFromQuery] public int? Page { get; set; }
+    private int CurrentPage => Page is > 0 ? Page.Value : 1;
+    
+    private MovieHubContext context = default!;
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}

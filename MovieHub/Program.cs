@@ -10,6 +10,7 @@ builder.Services.AddDbContextFactory<MovieHubContext>(o =>
     o.UseSqlite("Data Source=moviehub.db"));
 builder.Services.AddQuickGridEntityFrameworkAdapter();
 
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

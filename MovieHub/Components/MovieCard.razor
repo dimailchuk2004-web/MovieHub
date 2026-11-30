@@ -1,0 +1,29 @@
+<div class="card mb-2">
+    <div class="card-body">
+        @if (!string.IsNullOrEmpty(Caption))
+        {
+            <h6 class="text-muted">@Caption</h6>
+        }
+        <h5 class="card-title">@Movie.Title</h5>
+        <p class="card-text">@Movie.Genre, @Movie.DurationMinutes хв</p>
+        @if (ShowDetails)
+        {
+            <p class="card-text">Рік виходу: @Movie.ReleaseDate</p>
+            <p class="card-text">Додано: @Movie.AddedOn</p>
+            <p class="card-text">Рейтинг: @(Movie.Rating?.ToString() ?? "немає")</p>
+            <p class="card-text">@Movie.Description</p>
+        }
+        <span class="badge bg-secondary">@Movie.Status</span>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public Movie Movie { get; set; } = default!;
+
+    [Parameter]
+    public string? Caption { get; set; }
+
+    [Parameter]
+    public bool ShowDetails { get; set; } = true;
+}

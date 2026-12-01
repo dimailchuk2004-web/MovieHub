@@ -1,0 +1,36 @@
+@page "/directors"
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using MovieHub.Models
+@using MovieHub.Data
+@implements IAsyncDisposable
+@inject IDbContextFactory<MovieHub.Data.MovieHubContext> DbFactory
+
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="directors/create">Create New</a>
+</p>
+
+<QuickGrid Class="table" Items="context.Directors">
+    <PropertyColumn Property="director => director.Name" />
+
+    <TemplateColumn Context="director">
+        <a href="@($"directors/edit?id={director.Id}")">Edit</a> |
+        <a href="@($"directors/details?id={director.Id}")">Details</a> |
+        <a href="@($"directors/delete?id={director.Id}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+
+@code {
+    private MovieHubContext context = default!;
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}

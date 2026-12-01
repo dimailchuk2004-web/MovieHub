@@ -5,7 +5,7 @@
             <h6 class="text-muted">@Caption</h6>
         }
         <h5 class="card-title">@Movie.Title</h5>
-        <p class="card-text">@Movie.Genre, @Movie.DurationMinutes хв</p>
+        <p class="card-text">@Movie.Genre?.Name, @Movie.Director?.Name, @Movie.DurationMinutes хв</p>
         @if (ShowDetails)
         {
             <p class="card-text">Рік виходу: @Movie.ReleaseDate</p>

@@ -26,10 +26,23 @@
                 <ValidationMessage For="() => Movie.Title" class="text-danger" /> 
             </div>        
             <div class="mb-3">
-                <label for="genre" class="form-label">Genre:</label> 
-                <InputText id="genre" @bind-Value="Movie.Genre" class="form-control" /> 
-                <ValidationMessage For="() => Movie.Genre" class="text-danger" /> 
-            </div>        
+    <label for="genre" class="form-label">Жанр:</label>
+    <InputSelect id="genre" @bind-Value="Movie.GenreId" class="form-select">
+        @foreach (var g in genres)
+        {
+            <option value="@g.Id">@g.Name</option>
+        }
+    </InputSelect>
+</div>
+<div class="mb-3">
+    <label for="director" class="form-label">Режисер:</label>
+    <InputSelect id="director" @bind-Value="Movie.DirectorId" class="form-select">
+        @foreach (var d in directors)
+        {
+            <option value="@d.Id">@d.Name</option>
+        }
+    </InputSelect>
+</div>
             <div class="mb-3">
                 <label for="releasedate" class="form-label">ReleaseDate:</label> 
                 <InputDate id="releasedate" @bind-Value="Movie.ReleaseDate" class="form-control" /> 
@@ -74,7 +87,16 @@
     [SupplyParameterFromForm]
     private Movie Movie { get; set; } = default!;
 
-    protected override void OnInitialized() => Movie ??= new();
+   private List<Genre> genres = new();
+private List<Director> directors = new();
+
+protected override async Task OnInitializedAsync()
+{
+    Movie ??= new();
+    using var db = await DbFactory.CreateDbContextAsync();
+    genres = await db.Genres.OrderBy(g => g.Name).ToListAsync();
+    directors = await db.Directors.OrderBy(d => d.Name).ToListAsync();
+}
 
     // To protect from overposting attacks, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
     private async Task AddMovie()

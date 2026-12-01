@@ -12,3 +12,32 @@ MovieHub матиме календар кінопрем'єр за місяцям
 фільтрувати фільми за жанрами та переглядати їхні
 дати виходу. Це допоможе зручно стежити за новинками
 кіно та планувати перегляд фільмів.
+
+
+## Діаграма класів
+
+```mermaid
+classDiagram
+    class Movie {
+        +int Id
+        +string Title
+        +DateOnly ReleaseDate
+        +DateOnly AddedOn
+        +int DurationMinutes
+        +decimal? Rating
+        +string? Description
+        +MovieStatus Status
+        +int GenreId
+        +int DirectorId
+    }
+    class Genre {
+        +int Id
+        +string Name
+    }
+    class Director {
+        +int Id
+        +string Name
+    }
+    Genre "1" --> "*" Movie
+    Director "1" --> "*" Movie
+```

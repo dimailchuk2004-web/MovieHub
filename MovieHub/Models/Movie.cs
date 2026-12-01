@@ -10,9 +10,11 @@ public class Movie
     [StringLength(200, ErrorMessage = "Назва задовга: максимум 200 символів")]
     public string Title { get; set; } = "";
 
-    [Required(ErrorMessage = "Вкажіть жанр фільму")]
-    [StringLength(100, ErrorMessage = "Жанр задовгий: максимум 100 символів")]
-    public string Genre { get; set; } = "";
+    public int GenreId { get; set; }
+public Genre? Genre { get; set; }
+
+public int DirectorId { get; set; }
+public Director? Director { get; set; }
 
     public DateOnly ReleaseDate { get; set; }
 

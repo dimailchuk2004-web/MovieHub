@@ -1,0 +1,55 @@
+@page "/directors/delete"
+@using Microsoft.EntityFrameworkCore
+@using MovieHub.Models
+@inject IDbContextFactory<MovieHub.Data.MovieHubContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Delete</PageTitle>
+
+<h1>Delete</h1>
+
+<p>Are you sure you want to delete this?</p>
+<div>
+    <h2>Director</h2>
+    <hr />
+    @if (director is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">Name</dt>
+            <dd class="col-sm-10">@director.Name</dd>
+        </dl>
+        <EditForm method="post" Model="director" OnValidSubmit="DeleteDirector" FormName="delete" Enhance>
+            <button type="submit" class="btn btn-danger" disabled="@(director is null)">Delete</button> |
+            <a href="/directors">Back to List</a>
+        </EditForm>
+    }
+</div>
+
+@code {
+    private Director? director;
+
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        director = await context.Directors.FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (director is null)
+        {
+            NavigationManager.NotFound();
+        }
+    }
+
+    private async Task DeleteDirector()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Directors.Remove(director!);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/directors");
+    }
+}

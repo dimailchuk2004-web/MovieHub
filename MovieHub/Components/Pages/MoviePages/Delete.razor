@@ -35,7 +35,7 @@
     protected override async Task OnInitializedAsync()
     {
         using var context = DbFactory.CreateDbContext();
-        movie = await context.Movies.FirstOrDefaultAsync(m => m.Id == Id);
+        movie = await context.Movies.Include(m => m.Genre).Include(m => m.Director).FirstOrDefaultAsync(m => m.Id == Id);
 
         if (movie is null)
         {

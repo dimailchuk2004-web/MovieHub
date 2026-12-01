@@ -33,10 +33,23 @@ else
                     <ValidationMessage For="() => Movie.Title" class="text-danger" />
                 </div>
                 <div class="mb-3">
-                    <label for="genre" class="form-label">Genre:</label>
-                    <InputText id="genre" @bind-Value="Movie.Genre" class="form-control" />
-                    <ValidationMessage For="() => Movie.Genre" class="text-danger" />
-                </div>
+    <label for="genre" class="form-label">Жанр:</label>
+    <InputSelect id="genre" @bind-Value="Movie.GenreId" class="form-select">
+        @foreach (var g in genres)
+        {
+            <option value="@g.Id">@g.Name</option>
+        }
+    </InputSelect>
+</div>
+<div class="mb-3">
+    <label for="director" class="form-label">Режисер:</label>
+    <InputSelect id="director" @bind-Value="Movie.DirectorId" class="form-select">
+        @foreach (var d in directors)
+        {
+            <option value="@d.Id">@d.Name</option>
+        }
+    </InputSelect>
+</div>xvb
                 <div class="mb-3">
                     <label for="releasedate" class="form-label">ReleaseDate:</label>
                     <InputDate id="releasedate" @bind-Value="Movie.ReleaseDate" class="form-control" />
@@ -84,12 +97,19 @@ else
 
     [SupplyParameterFromForm]
     private Movie? Movie { get; set; }
+    private List<Genre> genres = new();
+    private List<Director> directors = new();
 
     protected override async Task OnInitializedAsync()
     {
         using var context = DbFactory.CreateDbContext();
-        Movie ??= await context.Movies.FirstOrDefaultAsync(m => m.Id == Id);
-
+        Movie ??= await context.Movies
+            .Include(m => m.Genre)
+            .Include(m => m.Director)
+            .FirstOrDefaultAsync(m => m.Id == Id);
+        
+genres = await context.Genres.OrderBy(g => g.Name).ToListAsync();
+        directors = await context.Directors.OrderBy(d => d.Name).ToListAsync();
         if (Movie is null)
         {
             NavigationManager.NotFound();

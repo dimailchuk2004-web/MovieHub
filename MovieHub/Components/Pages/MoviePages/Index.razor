@@ -65,7 +65,9 @@
 
 private List<Movie> movies = new();
 private List<Genre> genres = new();
-
+[SupplyParameterFromQuery] public int Page { get; set; } = 1;
+private int CurrentPage => Page < 1 ? 1 : Page;
+private int PageSize { get; set; } = 10;
 private async Task<List<Movie>> LoadAsync()
 {
     await using var db = await DbFactory.CreateDbContextAsync();

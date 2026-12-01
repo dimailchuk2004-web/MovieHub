@@ -8,7 +8,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 builder.Services.AddDbContextFactory<MovieHubContext>(o =>
-    o.UseSqlite("Data Source=moviehub.db"));
+    o.UseSqlite("Data Source=moviehub.db")
+     .LogTo(Console.WriteLine, LogLevel.Information));
 builder.Services.AddQuickGridEntityFrameworkAdapter();
 
 

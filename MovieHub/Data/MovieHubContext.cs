@@ -13,5 +13,8 @@ public class MovieHubContext : DbContext
     protected override void OnModelCreating(ModelBuilder b)
     {
         b.Entity<Movie>().Property(x => x.Rating).HasConversion<double>();
+        b.Entity<Movie>()
+            .HasIndex(x => new { x.Title, x.ReleaseDate })
+            .IsUnique();
     }
 }

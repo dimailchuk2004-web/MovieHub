@@ -27,6 +27,7 @@ namespace MovieHub.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Description")
+                        .HasMaxLength(1000)
                         .HasColumnType("TEXT");
 
                     b.Property<int>("DurationMinutes")
@@ -34,6 +35,7 @@ namespace MovieHub.Migrations
 
                     b.Property<string>("Genre")
                         .IsRequired()
+                        .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
                     b.Property<double?>("Rating")
@@ -47,9 +49,13 @@ namespace MovieHub.Migrations
 
                     b.Property<string>("Title")
                         .IsRequired()
+                        .HasMaxLength(200)
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Title", "ReleaseDate")
+                        .IsUnique();
 
                     b.ToTable("Movies");
                 });

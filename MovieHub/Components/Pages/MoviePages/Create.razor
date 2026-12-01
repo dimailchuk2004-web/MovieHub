@@ -112,6 +112,7 @@ protected override async Task OnInitializedAsync()
 
         try
         {
+            Movie.TitleSearch = Movie.Title.ToLowerInvariant();
             await context.SaveChangesAsync();
         }
         catch (DbUpdateException ex)

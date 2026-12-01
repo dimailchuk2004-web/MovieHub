@@ -9,7 +9,7 @@ public class Movie
     [Required(ErrorMessage = "Вкажіть назву фільму")]
     [StringLength(200, ErrorMessage = "Назва задовга: максимум 200 символів")]
     public string Title { get; set; } = "";
-
+public string TitleSearch { get; set; } = "";
     public int GenreId { get; set; }
 public Genre? Genre { get; set; }
 

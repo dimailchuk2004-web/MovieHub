@@ -3,7 +3,6 @@
 @using Microsoft.AspNetCore.Components.QuickGrid
 @using MovieHub.Models
 @using MovieHub.Data
-@implements IAsyncDisposable
 @inject IDbContextFactory<MovieHub.Data.MovieHubContext> DbFactory
 
 <PageTitle>Index</PageTitle>
@@ -13,8 +12,31 @@
 <p>
     <a href="movies/create">Create New</a>
 </p>
-
-<QuickGrid Class="table" Items="context.Movies.Include(m => m.Genre).Include(m => m.Director).OrderBy(m => m.Id).Skip((CurrentPage - 1) * PageSize).Take(PageSize)">
+<form method="get" class="row g-2 mb-3">
+  <div class="col">
+    <input name="search" value="@Search" class="form-control" placeholder="Пошук за назвою" />
+  </div>
+  <div class="col">
+    <select name="genreId" class="form-select">
+      <option value="">Усі жанри</option>
+      @foreach (var g in genres)
+      {
+        <option value="@g.Id" selected="@(GenreId == g.Id)">@g.Name</option>
+      }
+    </select>
+  </div>
+  <div class="col">
+    <select name="sort" class="form-select">
+      <option value="">За назвою</option>
+      <option value="rating" selected="@(Sort == "rating")">За рейтингом</option>
+      <option value="date" selected="@(Sort == "date")">За датою виходу</option>
+    </select>
+  </div>
+  <div class="col-auto">
+    <button type="submit" class="btn btn-primary">Шукати</button>
+  </div>
+</form>
+<QuickGrid Class="table"Items="@movies.Skip((CurrentPage - 1) * PageSize).Take(PageSize).AsQueryable()">
     <PropertyColumn Property="movie => movie.Title" />
     <PropertyColumn Property="movie => movie.Genre!.Name" Title="Жанр" />
 <PropertyColumn Property="movie => movie.Director!.Name" Title="Режисер" />
@@ -32,21 +54,47 @@
     </TemplateColumn>
 </QuickGrid>
 <nav>
-    @if (CurrentPage > 1) { <a class="btn btn-outline-secondary" href="@($"movies?page={CurrentPage - 1}")">Назад</a> }
+    @if (CurrentPage > 1) { <a class="btn btn-outline-secondary" href="@($"movies?page={CurrentPage - 1}&search={Search}&genreId={GenreId}&sort={Sort}")">Назад</a> }
     <span class="mx-2">Сторінка @CurrentPage</span>
-    @if (context.Movies.Count() > CurrentPage * PageSize) { <a class="btn btn-outline-secondary" href="@($"movies?page={CurrentPage + 1}")">Далі</a> }
+    @if (movies.Count > CurrentPage * PageSize) { <a class="btn btn-outline-secondary" href="@($"movies?page={CurrentPage + 1}&search={Search}&genreId={GenreId}&sort={Sort}")">Далі</a> }
 </nav>
 @code {
-        private const int PageSize = 10;
-    [SupplyParameterFromQuery] public int? Page { get; set; }
-    private int CurrentPage => Page is > 0 ? Page.Value : 1;
-    
-    private MovieHubContext context = default!;
+       [SupplyParameterFromQuery] public string? Search { get; set; }
+[SupplyParameterFromQuery] public int? GenreId { get; set; }
+[SupplyParameterFromQuery] public string? Sort { get; set; }
 
-    protected override void OnInitialized()
+private List<Movie> movies = new();
+private List<Genre> genres = new();
+
+private async Task<List<Movie>> LoadAsync()
+{
+    await using var db = await DbFactory.CreateDbContextAsync();
+
+    var q = db.Movies.Include(x => x.Genre).Include(x => x.Director).AsQueryable();
+
+    if (!string.IsNullOrWhiteSpace(Search))
     {
-        context = DbFactory.CreateDbContext();
+        var s = Search.ToLowerInvariant();
+        q = q.Where(x => x.TitleSearch.Contains(s));
     }
 
-    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+    if (GenreId is int id)
+        q = q.Where(x => x.GenreId == id);
+
+    q = Sort switch
+    {
+        "rating" => q.OrderByDescending(x => (double?)x.Rating),
+        "date"   => q.OrderByDescending(x => x.ReleaseDate),
+        _        => q.OrderBy(x => x.Title)
+    };
+
+    return await q.ToListAsync();
+}
+
+protected override async Task OnInitializedAsync()
+{
+    movies = await LoadAsync();
+    await using var db = await DbFactory.CreateDbContextAsync();
+    genres = await db.Genres.OrderBy(g => g.Name).ToListAsync();
+}
 }

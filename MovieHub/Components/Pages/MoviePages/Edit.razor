@@ -131,6 +131,7 @@ genres = await context.Genres.OrderBy(g => g.Name).ToListAsync();
 
         try
         {
+            Movie.TitleSearch = Movie.Title.ToLowerInvariant();
             await context.SaveChangesAsync();
         }
         catch (DbUpdateConcurrencyException)

@@ -47,14 +47,14 @@ classDiagram
 
 
 
-![Список фільмів](docs/movies-list.png)
+![Список фільмів](MovieHub/docs/movies-list.png)
 
 
 
 
-![Створення фільму](docs/movie-create.png)
+![Створення фільму](MovieHub/docs/movie-create.png)
 
 
 
 
-![Зведення](docs/summary.png)
+![Зведення](MovieHub/docs/summary.png)

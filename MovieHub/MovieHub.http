@@ -1,0 +1,13 @@
+@host = http://localhost:5108
+
+### Перелік фільмів
+GET {{host}}/api/movies
+
+### Один фільм
+GET {{host}}/api/movies/1
+
+### Неіснуючий фільм
+GET {{host}}/api/movies/99999
+
+### Зведення
+GET {{host}}/api/summary

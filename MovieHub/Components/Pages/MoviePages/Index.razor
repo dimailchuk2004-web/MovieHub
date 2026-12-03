@@ -5,18 +5,21 @@
 @using MovieHub.Data
 @inject IDbContextFactory<MovieHub.Data.MovieHubContext> DbFactory
 
-<PageTitle>Index</PageTitle>
+<PageTitle>Фільми - MovieHub</PageTitle>
 
-<h1>Index</h1>
-
+<h1>Фільми</h1>
+@if (Saved)
+{
+    <div class="alert alert-success">Запис збережено</div>
+}
 <p>
-    <a href="movies/create">Create New</a>
+    <a href="movies/create">Додати фільм</a>
 </p>
 <form method="get" class="row g-2 mb-3">
-  <div class="col">
+  <div class="col-12 col-md">
     <input name="search" value="@Search" class="form-control" placeholder="Пошук за назвою" />
   </div>
-  <div class="col">
+  <div class="col-12 col-md">
     <select name="genreId" class="form-select">
       <option value="">Усі жанри</option>
       @foreach (var g in genres)
@@ -25,7 +28,7 @@
       }
     </select>
   </div>
-  <div class="col">
+  <div class="col-12 col-md">
     <select name="sort" class="form-select">
       <option value="">За назвою</option>
       <option value="rating" selected="@(Sort == "rating")">За рейтингом</option>
@@ -36,23 +39,41 @@
     <button type="submit" class="btn btn-primary">Шукати</button>
   </div>
 </form>
-<QuickGrid Class="table"Items="@movies.Skip((CurrentPage - 1) * PageSize).Take(PageSize).AsQueryable()">
-    <PropertyColumn Property="movie => movie.Title" />
-    <PropertyColumn Property="movie => movie.Genre!.Name" Title="Жанр" />
+@if (!movies.Any())
+{
+    @if (!string.IsNullOrWhiteSpace(Search) || GenreId is not null)
+    {
+        <div class="alert alert-warning">За вашим запитом нічого не знайдено.</div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            Фільмів ще немає. <a href="movies/create">Додайте перший фільм</a>.
+        </div>
+    }
+}
+else
+{
+<div class="table-responsive">
+<QuickGrid Class="table" Items="@movies.Skip((CurrentPage - 1) * PageSize).Take(PageSize).AsQueryable()">
+    <PropertyColumn Property="movie => movie.Title" Title="Назва" />
+<PropertyColumn Property="movie => movie.Genre!.Name" Title="Жанр" />
 <PropertyColumn Property="movie => movie.Director!.Name" Title="Режисер" />
-    <PropertyColumn Property="movie => movie.ReleaseDate" />
-    <PropertyColumn Property="movie => movie.AddedOn" />
-    <PropertyColumn Property="movie => movie.DurationMinutes" />
-    <PropertyColumn Property="movie => movie.Rating" />
-    <PropertyColumn Property="movie => movie.Description" />
-    <PropertyColumn Property="movie => movie.Status" />
+<PropertyColumn Property="movie => movie.ReleaseDate" Title="Дата виходу" />
+<PropertyColumn Property="movie => movie.AddedOn" Title="Додано" Class="d-none d-md-table-cell" />
+<PropertyColumn Property="movie => movie.DurationMinutes" Title="Тривалість (хв)" Class="d-none d-md-table-cell" />
+<PropertyColumn Property="movie => movie.Rating" Title="Рейтинг" />
+<PropertyColumn Property="movie => movie.Description" Title="Опис" Class="d-none d-md-table-cell" />
+<PropertyColumn Property="movie => movie.Status" Title="Статус" />
 
-    <TemplateColumn Context="movie">
-        <a href="@($"movies/edit?id={movie.Id}")">Edit</a> |
-        <a href="@($"movies/details?id={movie.Id}")">Details</a> |
-        <a href="@($"movies/delete?id={movie.Id}")">Delete</a>
-    </TemplateColumn>
+<TemplateColumn Context="movie" Title="Дії">
+    <a href="@($"movies/edit?id={movie.Id}")">Редагувати</a> |
+    <a href="@($"movies/details?id={movie.Id}")">Деталі</a> |
+    <a href="@($"movies/delete?id={movie.Id}")">Видалити</a>
+</TemplateColumn>
 </QuickGrid>
+</div>
+}
 <nav>
     @if (CurrentPage > 1) { <a class="btn btn-outline-secondary" href="@($"movies?page={CurrentPage - 1}&search={Search}&genreId={GenreId}&sort={Sort}")">Назад</a> }
     <span class="mx-2">Сторінка @CurrentPage</span>
@@ -62,6 +83,8 @@
        [SupplyParameterFromQuery] public string? Search { get; set; }
 [SupplyParameterFromQuery] public int? GenreId { get; set; }
 [SupplyParameterFromQuery] public string? Sort { get; set; }
+[SupplyParameterFromQuery(Name = "saved")]
+public bool Saved { get; set; }
 
 private List<Movie> movies = new();
 private List<Genre> genres = new();

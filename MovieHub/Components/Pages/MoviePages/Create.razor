@@ -5,11 +5,11 @@
 @inject IDbContextFactory<MovieHub.Data.MovieHubContext> DbFactory
 @inject NavigationManager NavigationManager
 
-<PageTitle>Create</PageTitle>
+<PageTitle>Новий фільм - MovieHub</PageTitle>
 
-<h1>Create</h1>
+<h1>Новий фільм</h1>
 
-<h2>Movie</h2>
+<h2>Фільм</h2>
 <hr />
 <div class="row">
     <div class="col-md-4">
@@ -21,7 +21,7 @@
     <div class="alert alert-danger">@error</div>
 }
             <div class="mb-3">
-                <label for="title" class="form-label">Title:</label> 
+                <label for="title" class="form-label">Назва:</label> 
                 <InputText id="title" @bind-Value="Movie.Title" class="form-control" /> 
                 <ValidationMessage For="() => Movie.Title" class="text-danger" /> 
             </div>        
@@ -44,42 +44,42 @@
     </InputSelect>
 </div>
             <div class="mb-3">
-                <label for="releasedate" class="form-label">ReleaseDate:</label> 
+                <label for="releasedate" class="form-label">Дата виходу:</label> 
                 <InputDate id="releasedate" @bind-Value="Movie.ReleaseDate" class="form-control" /> 
                 <ValidationMessage For="() => Movie.ReleaseDate" class="text-danger" /> 
             </div>        
             <div class="mb-3">
-                <label for="addedon" class="form-label">AddedOn:</label> 
+                <label for="addedon" class="form-label">Додано:</label> 
                 <InputDate id="addedon" @bind-Value="Movie.AddedOn" class="form-control" /> 
                 <ValidationMessage For="() => Movie.AddedOn" class="text-danger" /> 
             </div>        
             <div class="mb-3">
-                <label for="durationminutes" class="form-label">DurationMinutes:</label> 
+                <label for="durationminutes" class="form-label">Тривалість (хв):</label> 
                 <InputNumber id="durationminutes" @bind-Value="Movie.DurationMinutes" class="form-control" /> 
                 <ValidationMessage For="() => Movie.DurationMinutes" class="text-danger" /> 
             </div>        
             <div class="mb-3">
-                <label for="rating" class="form-label">Rating:</label> 
+                <label for="rating" class="form-label">Рейтинг:</label> 
                 <InputNumber id="rating" @bind-Value="Movie.Rating" class="form-control" /> 
                 <ValidationMessage For="() => Movie.Rating" class="text-danger" /> 
             </div>        
             <div class="mb-3">
-                <label for="description" class="form-label">Description:</label> 
+                <label for="description" class="form-label">Опис:</label> 
                 <InputText id="description" @bind-Value="Movie.Description" class="form-control" /> 
                 <ValidationMessage For="() => Movie.Description" class="text-danger" /> 
             </div>        
             <div class="mb-3">
-                <label for="status" class="form-label">Status:</label> 
+                <label for="status" class="form-label">Статус:</label> 
                  <InputSelect id="status" @bind-Value="Movie.Status" class="form-select" />
                 <ValidationMessage For="() => Movie.Status" class="text-danger" /> 
             </div>        
-            <button type="submit" class="btn btn-primary">Create</button>
+            <button type="submit" class="btn btn-primary">Створити</button>
         </EditForm>
     </div>
 </div>
 
 <div>
-    <a href="/movies">Back to List</a>
+    <a href="/movies">До переліку</a>
 </div>
 
 @code {
@@ -122,6 +122,6 @@ protected override async Task OnInitializedAsync()
             return;
         }
 
-        NavigationManager.NavigateTo("/movies");
+        NavigationManager.NavigateTo("/movies?saved=true");
     }
 }

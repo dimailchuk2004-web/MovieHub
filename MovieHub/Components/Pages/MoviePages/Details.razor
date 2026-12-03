@@ -4,22 +4,22 @@
 @inject IDbContextFactory<MovieHub.Data.MovieHubContext> DbFactory
 @inject NavigationManager NavigationManager
 
-<PageTitle>Details</PageTitle>
+<PageTitle>Деталі фільму - MovieHub</PageTitle>
 
-<h1>Details</h1>
+<h1>Деталі фільму</h1>
 
 <div>
-    <h2>Movie</h2>
+    <h2>Фільм</h2>
     <hr />
     @if (movie is null)
     {
-        <p><em>Loading...</em></p>
+        <p><em>Завантаження...</em></p>
     }
     else {
-        <MovieCard Movie="movie" Caption="Подробиці запису" />
+        <MovieCard Movie="movie" Caption="Подробиці фільму" />
         <div>
-            <a href="@($"/movies/edit?id={movie.Id}")">Edit</a> |
-            <a href="@($"/movies")">Back to List</a>
+            <a href="@($"/movies/edit?id={movie.Id}")">Редагувати</a> |
+            <a href="@($"/movies")">До переліку</a>
         </div>
     }
 </div>

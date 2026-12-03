@@ -42,3 +42,19 @@ classDiagram
     Director "1" --> "*" Movie
 ```
 
+
+## Скріншоти (мобільна версія, 360 px)
+
+
+
+![Список фільмів](docs/movies-list.png)
+
+
+
+
+![Створення фільму](docs/movie-create.png)
+
+
+
+
+![Зведення](docs/summary.png)

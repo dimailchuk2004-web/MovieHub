@@ -94,7 +94,15 @@ docker run --rm -p 8080:8080 -v moviehub-data:/home/app/data -e ConnectionString
 ```
 Застосунок відкривається за адресою http://localhost:8080.
 
-Оскільки Docker у поточному середовищі не встановлений, запуск контейнера пропущено. Призначення наведених команд:
-- `dotnet publish ... /t:PublishContainer` — збирає Linux-образ контейнера з .NET-застосунку без окремого `Dockerfile`.
-- `docker volume create moviehub-data` — створює постійне сховище (volume) для збереження бази даних SQLite між перезапусками контейнера.
-- `docker run ...` — запускає контейнер на порту `8080`, монтує створений том у `/home/app/data` та передає рядок підключення до БД через змінну оточення
+### Docker-контейнеризація
+
+Docker Desktop успішно встановлено та запущено. Linux-контейнерний образ MovieHub успішно створено за допомогою .NET SDK без окремого Dockerfile.
+
+Виконано такі команди:
+
+- `dotnet publish .\MovieHub.csproj -c Release --os linux --arch x64 -p:ContainerImageTag=latest /t:PublishContainer` — створює Linux-образ застосунку.
+- `docker volume create moviehub-data` — створює постійне сховище для бази даних SQLite.
+- `docker run --rm -v moviehub-data:/data alpine chown -R 1654:1654 /data` — налаштовує права доступу до сховища.
+- `docker run --rm -p 8080:8080 -v moviehub-data:/home/app/data -e ConnectionStrings__Default="Data Source=/home/app/data/moviehub.db" moviehub:latest` — запускає контейнер із постійним сховищем бази даних.
+
+Контейнер успішно запущено, міграції Entity Framework Core застосовано, застосунок доступний за адресою `http://localhost:8080`.

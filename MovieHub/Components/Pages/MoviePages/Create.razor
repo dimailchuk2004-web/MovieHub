@@ -4,7 +4,7 @@
 @using Microsoft.Data.Sqlite
 @inject IDbContextFactory<MovieHub.Data.MovieHubContext> DbFactory
 @inject NavigationManager NavigationManager
-
+@inject ILogger<Create> Logger
 <PageTitle>Новий фільм - MovieHub</PageTitle>
 
 <h1>Новий фільм</h1>
@@ -114,6 +114,7 @@ protected override async Task OnInitializedAsync()
         {
             Movie.TitleSearch = Movie.Title.ToLowerInvariant();
             await context.SaveChangesAsync();
+            Logger.LogInformation("Створено запис {Id}", Movie.Id);
         }
         catch (DbUpdateException ex)
             when (ex.InnerException is SqliteException { SqliteExtendedErrorCode: 2067 })

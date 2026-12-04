@@ -4,7 +4,7 @@
 @using Microsoft.Data.Sqlite
 @inject IDbContextFactory<MovieHub.Data.MovieHubContext> DbFactory
 @inject NavigationManager NavigationManager
-
+@inject ILogger<Edit> Logger
 <PageTitle>Редагування фільму - MovieHub</PageTitle>
 
 <h1>Редагування фільму</h1>
@@ -13,7 +13,7 @@
 <hr />
 @if (Movie is null)
 {
-    <p><em>Завантаження...</em></p>
+   <div class="alert alert-warning">Запис не знайдено — можливо, його видалено. <a href="/movies">До переліку</a></div>
 }
 else
 {
@@ -110,10 +110,7 @@ else
         
 genres = await context.Genres.OrderBy(g => g.Name).ToListAsync();
         directors = await context.Directors.OrderBy(d => d.Name).ToListAsync();
-        if (Movie is null)
-        {
-            NavigationManager.NotFound();
-        }
+        
     }
 
     // To protect from overposting attacks, enable the specific properties you want to bind to.
@@ -133,6 +130,7 @@ genres = await context.Genres.OrderBy(g => g.Name).ToListAsync();
         {
             Movie.TitleSearch = Movie.Title.ToLowerInvariant();
             await context.SaveChangesAsync();
+            Logger.LogInformation("Змінено запис {Id}", Movie.Id);
         }
         catch (DbUpdateConcurrencyException)
         {

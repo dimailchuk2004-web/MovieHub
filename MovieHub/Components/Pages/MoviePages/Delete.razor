@@ -3,7 +3,7 @@
 @using MovieHub.Models
 @inject IDbContextFactory<MovieHub.Data.MovieHubContext> DbFactory
 @inject NavigationManager NavigationManager
-
+@inject ILogger<Delete> Logger
 <PageTitle>Видалення фільму - MovieHub</PageTitle>
 
 <h1>Видалення фільму</h1>
@@ -14,7 +14,13 @@
     <hr />
     @if (movie is null)
     {
-        <p><em>Loading...</em></p>
+        @if (movie is null)
+{
+    <div class="alert alert-warning">
+        Запис не знайдено — можливо, його видалено.
+        <a href="/movies">До переліку</a>.
+    </div>
+}
     }
     else {
         
@@ -37,10 +43,7 @@
         using var context = DbFactory.CreateDbContext();
         movie = await context.Movies.Include(m => m.Genre).Include(m => m.Director).FirstOrDefaultAsync(m => m.Id == Id);
 
-        if (movie is null)
-        {
-            NavigationManager.NotFound();
-        }
+       
     }
 
     private async Task DeleteMovie()
@@ -48,6 +51,7 @@
         using var context = DbFactory.CreateDbContext();
         context.Movies.Remove(movie!);
         await context.SaveChangesAsync();
+        Logger.LogInformation("Видалено запис {Id}", movie.Id);
         NavigationManager.NavigateTo("/movies");
     }
 }

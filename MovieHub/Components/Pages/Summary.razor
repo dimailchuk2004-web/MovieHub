@@ -60,6 +60,7 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        
         await using var db = await DbFactory.CreateDbContextAsync();
         byDirector = await SummaryCalculator.ByDirectorAsync(db.Movies);
         byMonth    = await SummaryCalculator.ByMonthAsync(db.Movies);

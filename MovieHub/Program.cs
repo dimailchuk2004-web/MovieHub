@@ -12,7 +12,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 builder.Services.AddDbContextFactory<MovieHubContext>(o =>
-    o.UseSqlite("Data Source=moviehub.db"));
+    o.UseSqlite(builder.Configuration.GetConnectionString("Default")));
      
 builder.Services.AddQuickGridEntityFrameworkAdapter();
 builder.Services.AddOpenApi();
@@ -21,7 +21,12 @@ builder.Services.AddOpenApi();
 
 
 var app = builder.Build();
-
+var factory = app.Services
+    .GetRequiredService<IDbContextFactory<MovieHubContext>>();
+await using (var db = await factory.CreateDbContextAsync())
+{
+    await db.Database.MigrateAsync();
+}
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();

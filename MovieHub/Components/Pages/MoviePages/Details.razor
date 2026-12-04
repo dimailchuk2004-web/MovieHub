@@ -13,7 +13,10 @@
     <hr />
     @if (movie is null)
     {
-        <p><em>Завантаження...</em></p>
+        <div class="alert alert-warning">
+    Запис не знайдено — можливо, його видалено.
+    <a href="/movies">До переліку</a>.
+</div>
     }
     else {
         <MovieCard Movie="movie" Caption="Подробиці фільму" />
@@ -35,9 +38,6 @@
         using var context = DbFactory.CreateDbContext();
         movie = await context.Movies.Include(m => m.Genre).Include(m => m.Director).FirstOrDefaultAsync(m => m.Id == Id);
 
-        if (movie is null)
-        {
-            NavigationManager.NotFound();
-        }
+        
     }
 }

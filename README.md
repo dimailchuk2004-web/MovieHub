@@ -71,3 +71,30 @@ classDiagram
 Опис інтерфейсу: `/openapi/v1.json`. Сторінка перегляду опису: `/scalar` (доступна лише в середовищі Development).
 
 Приклади запитів лежать у файлі `MovieHub/MovieHub.http`.
+
+
+## Як запустити
+
+Потрібен .NET SDK 10.0.
+
+```
+git clone <адреса вашого репозиторію>
+cd MovieHub/MovieHub
+dotnet run
+```
+Відкрийте адресу з консолі. Базу даних буде створено автоматично під час першого запуску.
+
+## Контейнер
+
+```
+cd MovieHub
+dotnet publish -c Release --os linux --arch x64 -p:ContainerImageTag=latest /t:PublishContainer
+docker volume create moviehub-data
+docker run --rm -p 8080:8080 -v moviehub-data:/home/app/data -e ConnectionStrings__Default="Data Source=/home/app/data/moviehub.db" moviehub:latest
+```
+Застосунок відкривається за адресою http://localhost:8080.
+
+Оскільки Docker у поточному середовищі не встановлений, запуск контейнера пропущено. Призначення наведених команд:
+- `dotnet publish ... /t:PublishContainer` — збирає Linux-образ контейнера з .NET-застосунку без окремого `Dockerfile`.
+- `docker volume create moviehub-data` — створює постійне сховище (volume) для збереження бази даних SQLite між перезапусками контейнера.
+- `docker run ...` — запускає контейнер на порту `8080`, монтує створений том у `/home/app/data` та передає рядок підключення до БД через змінну оточення
